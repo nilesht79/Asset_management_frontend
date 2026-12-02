@@ -223,6 +223,7 @@ const AssetInventory = () => {
     department_id: [],
     assigned_to: [],
     employee_code: [],
+    user_info: [], // NEW
     product_id: [],
     category_id: [],
     subcategory_id: [],
@@ -982,6 +983,7 @@ const handleTableChange = (pagination) => {
       department_id: normalizeMultiFilter(filters?.department_id),
       assigned_to: normalizeMultiFilter(filters?.assigned_to),
       employee_code: normalizeMultiFilter(filters?.employee_code),
+      user_info: normalizeMultiFilter(filters?.user_info), // NEW
       product_id: normalizeMultiFilter(filters?.product_id),
       category_id: normalizeMultiFilter(filters?.category_id),
       subcategory_id: normalizeMultiFilter(filters?.subcategory_id),
@@ -1001,6 +1003,7 @@ const handleTableChange = (pagination) => {
       department_id: normalizeMultiFilter(tempFilters.department_id),
       assigned_to: normalizeMultiFilter(tempFilters.assigned_to),
       employee_code: normalizeMultiFilter(tempFilters.employee_code),
+      user_info: normalizeMultiFilter(tempFilters.user_info), // NEW
       product_id: normalizeMultiFilter(tempFilters.product_id),
       category_id: normalizeMultiFilter(tempFilters.category_id),
       subcategory_id: normalizeMultiFilter(tempFilters.subcategory_id),
@@ -1023,6 +1026,7 @@ const handleTableChange = (pagination) => {
       department_id: [],
       assigned_to: [],
       employee_code: [],
+      user_info: [], // NEW
       product_id: [],
       category_id: [],
       subcategory_id: [],
@@ -1056,6 +1060,7 @@ const handleTableChange = (pagination) => {
       department_id: normalizeMultiFilter(filters?.department_id),
       assigned_to: normalizeMultiFilter(filters?.assigned_to),
       employee_code: normalizeMultiFilter(filters?.employee_code),
+      user_info: normalizeMultiFilter(filters?.user_info), // NEW
       product_id: normalizeMultiFilter(filters?.product_id),
       category_id: normalizeMultiFilter(filters?.category_id),
       subcategory_id: normalizeMultiFilter(filters?.subcategory_id),
@@ -4325,6 +4330,26 @@ const handleTableChange = (pagination) => {
               placeholder="Type at least 2 characters..."
               onSearch={handleSerialNumberSearch}
               loading={serialNumberSearching}
+            />
+          </div>
+
+          {/* User Info - Multiple Checkbox Selection */}
+          <div>
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              User Info
+            </label>
+          
+            <CheckboxFilter
+              value={tempFilters.user_info}
+              options={[
+                { value: 'Self', label: 'Self' },
+                { value: 'Contract', label: 'Contract' },
+                { value: 'Unused', label: 'Unused' }
+              ]}
+              onChange={(values) =>
+                handleTempFilterChange('user_info', values)
+              }
+              placeholder="Search user info..."
             />
           </div>
 
