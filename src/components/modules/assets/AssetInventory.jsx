@@ -462,6 +462,7 @@ const AssetInventory = () => {
       condition_status: asset.condition_status,
       asset_type: asset.asset_type || 'standalone',
       parent_asset_id: asset.parent_asset_id,
+      user_info: asset.user_info || undefined,
       installation_notes: asset.installation_notes,
       purchase_date: asset.purchase_date,
       warranty_start_date: asset.warranty_start_date ? dayjs(asset.warranty_start_date) : null,
@@ -1528,14 +1529,36 @@ const handleTableChange = (pagination) => {
       width: 80,
       render: (text) => text || <span className="text-gray-400">—</span>
     },
+    // {
+    //   title: <span className="font-semibold text-gray-700">Address</span>,
+    //   dataIndex: 'location_address',
+    //   key: 'address',
+    //   width: 150,
+    //   ellipsis: true,
+    //   render: (text) => text ? <Tooltip title={text}><span className="text-gray-600 text-xs">{text}</span></Tooltip> : <span className="text-gray-400">—</span>
+    // },
+
     {
-      title: <span className="font-semibold text-gray-700">Address</span>,
-      dataIndex: 'location_address',
-      key: 'address',
-      width: 150,
-      ellipsis: true,
-      render: (text) => text ? <Tooltip title={text}><span className="text-gray-600 text-xs">{text}</span></Tooltip> : <span className="text-gray-400">—</span>
-    },
+        title: <span className="font-semibold text-gray-700">User Info</span>,
+        dataIndex: 'user_info',
+        key: 'user_info',
+        width: 120,
+        render: (value) => value ? (
+          <Tag
+            color={
+              value === 'Self'
+                ? 'blue'
+                : value === 'Contract'
+                  ? 'purple'
+                  : 'default'
+            }
+          >
+            {value}
+          </Tag>
+        ) : (
+          <span className="text-gray-400">—</span>
+        )
+      },
     // {
     //   title: <span className="font-semibold text-gray-700">Tag No</span>,
     //   dataIndex: 'tag_no',
