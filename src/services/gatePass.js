@@ -174,7 +174,8 @@ getUserAssets: async (userId) => {
         new_assignment: 'New Assignment',
         temporary_handover: 'Temporary Handover',
         permanent_transfer: 'Permanent Transfer',
-        repair_return: 'Repair and Working done Successfully'
+        // repair_return: 'Repair and Working done Successfully'
+        repair_return: 'Repair and Working done'
       }
     };
     return purposes[type]?.[purpose] || purpose || 'N/A';
@@ -208,7 +209,8 @@ getUserAssets: async (userId) => {
         { value: 'new_assignment', label: 'New Assignment' },
         { value: 'temporary_handover', label: 'Temporary Handover' },
         { value: 'permanent_transfer', label: 'Permanent Transfer' },
-        { value: 'repair_return', label: 'Repair and Working done Successfully' }
+        // { value: 'repair_return', label: 'Repair and Working done Successfully' }
+        { value: 'repair_return', label: 'Repair and Working done' }
       ]
     };
     return options[type] || [];
