@@ -2990,6 +2990,15 @@ const handleTableChange = (pagination) => {
                 }}
               </Form.Item>
             </Col>
+            <Col span={12}>
+              <Form.Item name="user_info" label="User Info">
+                <Select placeholder="Select user info" allowClear>
+                  <Select.Option value="Self">Self</Select.Option>
+                  <Select.Option value="Contract">Contract</Select.Option>
+                  <Select.Option value="Unused">Unused</Select.Option>
+                </Select>
+              </Form.Item>
+            </Col>
           </Row>
 
           <Form.Item
