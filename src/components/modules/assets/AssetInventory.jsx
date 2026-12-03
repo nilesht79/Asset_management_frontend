@@ -122,6 +122,7 @@ const CheckboxFilter = ({
   loading = false
 }) => {
   const [searchText, setSearchText] = useState('')
+  // const [editMode, setEditMode] = useState('all')
   const selectedValues = Array.isArray(value) ? value : value ? [value] : []
   const mergedOptions = [
     ...options,
@@ -199,6 +200,7 @@ const AssetInventory = () => {
   const [labelAssetId, setLabelAssetId] = useState(null)
   const [bulkGenerating, setBulkGenerating] = useState(false)
   const [selectedRowKeys, setSelectedRowKeys] = useState([])
+  const [editMode, setEditMode] = useState('all')
   const [editingAsset, setEditingAsset] = useState(null)
   const [mapModalVisible, setMapModalVisible] = useState(false)
   const [assignModalVisible, setAssignModalVisible] = useState(false)
@@ -378,6 +380,7 @@ const AssetInventory = () => {
 
   const showAddModal = () => {
     setEditingAsset(null)
+    setEditMode('all')
     setIsAddModalVisible(true)
     form.resetFields()
     // Fetch assets dropdown for parent asset selection
@@ -421,9 +424,16 @@ const AssetInventory = () => {
 
 
 
-  const showEditModal = async (asset) => {
-    setEditingAsset(asset)
-    setIsAddModalVisible(true)
+  // const showEditModal = async (asset) => {
+  // const showEditModal = async (asset, editMode = 'all') => {
+  //   setEditingAsset(asset)
+  //   setIsAddModalVisible(true)
+
+  const showEditModal = async (asset, mode = 'all') => {
+  setEditingAsset(asset)
+  setEditMode(mode)
+  setIsAddModalVisible(true)
+  form.resetFields()
 
     // Fetch software installations for this asset
     let softwareInstallations = []
@@ -485,43 +495,90 @@ const AssetInventory = () => {
   const handleSubmit = async (values) => {
     try {
 
-                // Engineer: update only Department
-          if (isEngineer) {
-            if (!editingAsset) {
-              message.error('Engineers cannot create assets')
-              return
-            }
+          //       // Engineer: update only Department
+          // if (isEngineer) {
+          //   if (!editingAsset) {
+          //     message.error('Engineers cannot create assets')
+          //     return
+          //   }
           
-            try {
-              await dispatch(
-                updateAsset({
-                  id: editingAsset.id,
-                  data: {
-                    department_id: values.department_id
-                  }
-                })
-              ).unwrap()
+          //   try {
+          //     await dispatch(
+          //       updateAsset({
+          //         id: editingAsset.id,
+          //         data: {
+          //           department_id: values.department_id
+          //         }
+          //       })
+          //     ).unwrap()
           
-              message.success('Department updated successfully')
+          //     message.success('Department updated successfully')
           
-              setIsAddModalVisible(false)
-              form.resetFields()
-              setEditingAsset(null)
+          //     setIsAddModalVisible(false)
+          //     form.resetFields()
+          //     setEditingAsset(null)
           
-              dispatch(
-                fetchAssets({
-                  page: assets.pagination?.page || 1,
-                  limit: assets.pagination?.pageSize || 10
-                })
-              )
+          //     dispatch(
+          //       fetchAssets({
+          //         page: assets.pagination?.page || 1,
+          //         limit: assets.pagination?.pageSize || 10
+          //       })
+          //     )
           
-              dispatch(fetchAssetStatistics())
-              return
-            } catch (error) {
-              message.error(error.message || 'Department update failed')
-              return
-            }
-          }
+          //     dispatch(fetchAssetStatistics())
+          //     return
+          //   } catch (error) {
+          //     message.error(error.message || 'Department update failed')
+          //     return
+          //   }
+          // }
+
+      // Engineer: update Department or User Info separately
+if (isEngineer) {
+  if (!editingAsset) {
+    message.error('Engineers cannot create assets')
+    return
+  }
+
+  try {
+    const updateData =
+      editMode === 'department'
+        ? { department_id: values.department_id }
+        : { user_info: values.user_info }
+
+    await dispatch(
+      updateAsset({
+        id: editingAsset.id,
+        data: updateData
+      })
+    ).unwrap()
+
+    message.success(
+      editMode === 'department'
+        ? 'Department updated successfully'
+        : 'User Info updated successfully'
+    )
+
+    setIsAddModalVisible(false)
+    form.resetFields()
+    setEditingAsset(null)
+    setEditMode('all')
+
+    dispatch(
+      fetchAssets({
+        page: assets.pagination?.page || 1,
+        limit: assets.pagination?.pageSize || 10
+      })
+    )
+
+    dispatch(fetchAssetStatistics())
+
+    return
+  } catch (error) {
+    message.error(error.message || 'Update failed')
+    return
+  }
+}
       // Validate: Components cannot be assigned to users
       if (values.asset_type === 'component' && values.assigned_to) {
         message.error('Components cannot be assigned to users. Please remove the assignment or change asset type.')
@@ -959,6 +1016,7 @@ const handleTableChange = (pagination) => {
   const handleCancel = () => {
     setIsAddModalVisible(false)
     form.resetFields()
+    setEditMode('all')
     setEditingAsset(null)
   }
 
@@ -1714,14 +1772,34 @@ const handleTableChange = (pagination) => {
                         icon: <EyeOutlined />,
                         onClick: () => showViewDetailsModal(record)
                       },
-                      ...(isEngineer ? [
-                        {
-                          key: 'edit',
-                          label: 'Update Department',
-                          icon: <EditOutlined />,
-                          onClick: () => showEditModal(record)
-                        }
-                      ] : [])
+                      // ...(isEngineer ? [
+                      //   {
+                      //     key: 'edit',
+                      //     label: 'Update Department',
+                      //     icon: <EditOutlined />,
+                      //     onClick: () => showEditModal(record)
+                      //   },
+                      //   {
+                      //     key: 'update_user_info',
+                      //     label: 'Update User Info',
+                      //     icon: <UserOutlined />,
+                      //     onClick: () => showEditModal(record, 'user_info')
+                      //   }
+                      // ] : [])
+                    ...(isEngineer ? [
+                      {
+                        key: 'update_department',
+                        label: 'Update Department',
+                        icon: <EditOutlined />,
+                        onClick: () => showEditModal(record, 'department')
+                      },
+                      {
+                        key: 'update_user_info',
+                        label: 'Update User Info',
+                        icon: <UserOutlined />,
+                        onClick: () => showEditModal(record, 'user_info')
+                      }
+                    ] : [])
                     ]
                     : [
                         {
@@ -2679,36 +2757,56 @@ const handleTableChange = (pagination) => {
             }
           }}
         >
-          {isEngineer ? (
-              <Form.Item
-                name="department_id"
-                label="Department"
-                rules={[
-                  {
-                    required: true,
-                    message: 'Please select a department'
-                  }
-                ]}
-              >
-                <Select
-                  placeholder="Select department"
-                  showSearch
-                  optionFilterProp="children"
-                  filterOption={(input, option) =>
-                    (option?.children?.toString() || '')
-                      .toLowerCase()
-                      .includes(input.toLowerCase())
-                  }
-                >
-                  {departments.map(dept => (
-                    <Option key={dept.id} value={dept.id}>
-                      {dept.name}
-                    </Option>
-                  ))}
-                </Select>
-              </Form.Item>
-            ) : (
-              <>
+                   {isEngineer ? (
+            <>
+                  {/* Department Update */}
+                  {editMode === 'department' && (
+                    <Form.Item
+                      name="department_id"
+                      label="Department"
+                      rules={[
+                        {
+                          required: true,
+                          message: 'Please select a department'
+                        }
+                      ]}
+                    >
+                      <Select
+                        placeholder="Select department"
+                        showSearch
+                        optionFilterProp="children"
+                      >
+                        {departments.map(dept => (
+                          <Option key={dept.id} value={dept.id}>
+                            {dept.name}
+                          </Option>
+                        ))}
+                      </Select>
+                    </Form.Item>
+                  )}
+              
+                  {/* User Info Update */}
+                  {editMode === 'user_info' && (
+                    <Form.Item
+                      name="user_info"
+                      label="User Info"
+                      rules={[
+                        {
+                          required: true,
+                          message: 'Please select User Info'
+                        }
+                      ]}
+                    >
+                      <Select placeholder="Select User Info">
+                        <Option value="Self">Self</Option>
+                        <Option value="Contract">Contract</Option>
+                        <Option value="Unused">Unused</Option>
+                      </Select>
+                    </Form.Item>
+                  )}
+                </>
+              ) : (
+                <>
           <Row gutter={16}>
             <Col span={24}>
               <Form.Item
@@ -3548,7 +3646,11 @@ const handleTableChange = (pagination) => {
               size="small"
               onClick={() => {
                 setViewDetailsModalVisible(false)
-                showEditModal(viewingAsset)
+                // showEditModal(viewingAsset)
+                showEditModal(
+  viewingAsset,
+  isEngineer ? 'department' : 'all'
+)
               }}
             >
               {isEngineer ? 'Update Department' : 'Edit Asset'}
