@@ -2801,6 +2801,7 @@ const handleTableChange = (pagination) => {
                         <Option value="Self">Self</Option>
                         <Option value="Contract">Contract</Option>
                         <Option value="Unused">Unused</Option>
+                        <Option value="Common">Common</Option>
                       </Select>
                     </Form.Item>
                   )}
@@ -3122,6 +3123,7 @@ const handleTableChange = (pagination) => {
                   <Select.Option value="Self">Self</Select.Option>
                   <Select.Option value="Contract">Contract</Select.Option>
                   <Select.Option value="Unused">Unused</Select.Option>
+                  <Select.Option value="Common">Common</Select.Option>
                 </Select>
               </Form.Item>
             </Col>
@@ -4446,7 +4448,8 @@ const handleTableChange = (pagination) => {
               options={[
                 { value: 'Self', label: 'Self' },
                 { value: 'Contract', label: 'Contract' },
-                { value: 'Unused', label: 'Unused' }
+                { value: 'Unused', label: 'Unused' },
+                { value: 'Common', label: 'Common' }
               ]}
               onChange={(values) =>
                 handleTempFilterChange('user_info', values)
