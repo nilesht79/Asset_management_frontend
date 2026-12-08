@@ -450,6 +450,12 @@ const departmentHistoryColumns = [
     )
   },
   {
+  title: 'Serial Number',
+  dataIndex: 'serial_number',
+  key: 'serial_number',
+  width: 160
+},
+  {
     title: 'Date & Time',
     dataIndex: 'changed_at',
     key: 'changed_at',
