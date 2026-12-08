@@ -151,6 +151,12 @@ const ReconciliationAssets = () => {
   // Department history
   const [departmentHistory, setDepartmentHistory] = useState([]);
   const [departmentHistoryLoading, setDepartmentHistoryLoading] = useState(false);
+  // Department history pagination
+  const [departmentHistoryPagination, setDepartmentHistoryPagination] =
+    useState({
+      current: 1,
+      pageSize: 10
+    });
   // const [departmentFilter, setDepartmentFilter] = useState(null);
   // const [departments, setDepartments] = useState([]);
   // const [loadingDepartments, setLoadingDepartments] = useState(false);
@@ -494,13 +500,75 @@ const loadDepartmentHistory = async () => {
 //   }
 // ];
   // Department history table columns
+// const departmentHistoryColumns = [
+//   {
+//     title: 'Sr. No.',
+//     key: 'serial_number',
+//     width: 80,
+//     align: 'center',
+//     render: (_, __, index) => index + 1
+//   },
+//   {
+//     title: 'User Name',
+//     dataIndex: 'user_name',
+//     key: 'user_name',
+//     width: 180
+//   },
+//   {
+//     title: 'Employee ID',
+//     dataIndex: 'employee_id',
+//     key: 'employee_id',
+//     width: 130
+//   },
+//   {
+//     title: 'Previous Department',
+//     dataIndex: 'previous_department',
+//     key: 'previous_department',
+//     width: 180,
+//     render: value => (
+//       <Tag color="orange">{value || 'N/A'}</Tag>
+//     )
+//   },
+//   {
+//     title: 'Updated Department',
+//     dataIndex: 'updated_department',
+//     key: 'updated_department',
+//     width: 180,
+//     render: value => (
+//       <Tag color="green">{value || 'N/A'}</Tag>
+//     )
+//   },
+//   {
+//     title: 'Serial Number',
+//     dataIndex: 'serial_number',
+//     key: 'asset_serial_number',
+//     width: 160
+//   },
+//   {
+//     title: 'Date & Time',
+//     dataIndex: 'changed_at',
+//     key: 'changed_at',
+//     width: 210,
+//     render: value => formatDepartmentHistoryDateTime(value)
+//   },
+//   {
+//     title: 'Engineer Name',
+//     dataIndex: 'engineer_name',
+//     key: 'engineer_name',
+//     width: 180
+//   }
+// ];
+
+  // Department history table columns
 const departmentHistoryColumns = [
   {
     title: 'Sr. No.',
-    key: 'serial_number',
+    key: 'sr_no',
     width: 80,
     align: 'center',
-    render: (_, __, index) => index + 1
+    render: (_, __, index) =>
+      (departmentHistoryPagination.current - 1) *
+        departmentHistoryPagination.pageSize + index + 1
   },
   {
     title: 'User Name',
@@ -535,7 +603,7 @@ const departmentHistoryColumns = [
   {
     title: 'Serial Number',
     dataIndex: 'serial_number',
-    key: 'asset_serial_number',
+    key: 'serial_number',
     width: 160
   },
   {
@@ -1016,7 +1084,7 @@ const departmentHistoryColumns = [
                   </Button>
                 </div>
         
-                <Table
+                {/* <Table
                   columns={departmentHistoryColumns}
                   dataSource={departmentHistory}
                   rowKey={(record, index) =>
@@ -1032,7 +1100,39 @@ const departmentHistoryColumns = [
                     emptyText: 'No engineer department changes found'
                   }}
                   scroll={{ x: 1000 }}
-                />
+                /> */}
+                <Table
+  columns={departmentHistoryColumns}
+  dataSource={departmentHistory}
+  rowKey={(record, index) =>
+    `${record.employee_id}-${record.changed_at}-${index}`
+  }
+  loading={departmentHistoryLoading}
+  pagination={{
+    current: departmentHistoryPagination.current,
+    pageSize: departmentHistoryPagination.pageSize,
+    total: departmentHistory.length,
+    showSizeChanger: true,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    showTotal: (total) => `Total ${total} records`,
+    onChange: (page, pageSize) => {
+      setDepartmentHistoryPagination({
+        current: page,
+        pageSize: pageSize
+      });
+    },
+    onShowSizeChange: (current, size) => {
+      setDepartmentHistoryPagination({
+        current: 1,
+        pageSize: size
+      });
+    }
+  }}
+  locale={{
+    emptyText: 'No engineer department changes found'
+  }}
+  scroll={{ x: 1200 }}
+/>
               </Card>
             )
           }
