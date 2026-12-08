@@ -34,7 +34,8 @@ import {
   WarningOutlined,
   UnorderedListOutlined,
   ExclamationCircleOutlined,
-  DownloadOutlined
+  DownloadOutlined,
+  HistoryOutlined
 } from '@ant-design/icons';
 import { useSelector, useDispatch } from 'react-redux';
 import { useNavigate, useParams, Link } from 'react-router-dom';
@@ -147,6 +148,9 @@ const ReconciliationAssets = () => {
   const [searchText, setSearchText] = useState('');
   const [statusFilter, setStatusFilter] = useState(null);
   const [reconciliationStatusFilter, setReconciliationStatusFilter] = useState(null);
+  // Department history
+  const [departmentHistory, setDepartmentHistory] = useState([]);
+  const [departmentHistoryLoading, setDepartmentHistoryLoading] = useState(false);
   // const [departmentFilter, setDepartmentFilter] = useState(null);
   // const [departments, setDepartments] = useState([]);
   // const [loadingDepartments, setLoadingDepartments] = useState(false);
@@ -206,11 +210,23 @@ const ReconciliationAssets = () => {
 
   // Check permissions
   const canReconcile = ['admin', 'superadmin', 'engineer'].includes(user?.role);
+  const canViewDepartmentHistory = [
+  'admin',
+  'superadmin'
+].includes(String(user?.role || '').toLowerCase());
+
+  // useEffect(() => {
+  //   loadData();
+  //   // fetchDepartments();
+  // }, [reconciliationId]);
 
   useEffect(() => {
-    loadData();
-    // fetchDepartments();
-  }, [reconciliationId]);
+  loadData();
+
+  if (canViewDepartmentHistory) {
+    loadDepartmentHistory();
+  }
+}, [reconciliationId, canViewDepartmentHistory]);
 
   useEffect(() => {
     if (reconciliationId) {
@@ -258,6 +274,37 @@ const ReconciliationAssets = () => {
     setSearchText(value);
     dispatch(setAssetsPagination({ page: 1 }));
   };
+
+  // Load department change history
+const loadDepartmentHistory = async () => {
+  if (!canViewDepartmentHistory || !reconciliationId) {
+    return;
+  }
+
+  try {
+    setDepartmentHistoryLoading(true);
+
+    const response = await axios.get(
+      `/api/v1/reconciliations/${reconciliationId}/assets/department-history`
+    );
+
+    const historyData = response.data?.data;
+
+    setDepartmentHistory(
+      Array.isArray(historyData) ? historyData : []
+    );
+
+  } catch (error) {
+    console.error(
+      'Failed to load department history:',
+      error
+    );
+
+    message.error('Failed to load department history');
+  } finally {
+    setDepartmentHistoryLoading(false);
+  }
+};
 
   const handleFilterChange = (field, value) => {
     if (field === 'status') setStatusFilter(value);
@@ -369,6 +416,54 @@ const ReconciliationAssets = () => {
     };
     return configs[status] || configs.pending;
   };
+
+  // Department history table columns
+const departmentHistoryColumns = [
+  {
+    title: 'User Name',
+    dataIndex: 'user_name',
+    key: 'user_name',
+    width: 180
+  },
+  {
+    title: 'Employee ID',
+    dataIndex: 'employee_id',
+    key: 'employee_id',
+    width: 130
+  },
+  {
+    title: 'Previous Department',
+    dataIndex: 'previous_department',
+    key: 'previous_department',
+    width: 180,
+    render: value => (
+      <Tag color="orange">{value || 'N/A'}</Tag>
+    )
+  },
+  {
+    title: 'Updated Department',
+    dataIndex: 'updated_department',
+    key: 'updated_department',
+    width: 180,
+    render: value => (
+      <Tag color="green">{value || 'N/A'}</Tag>
+    )
+  },
+  {
+    title: 'Date & Time',
+    dataIndex: 'changed_at',
+    key: 'changed_at',
+    width: 180,
+    render: value =>
+      value ? formatLocalDateTime(value) : 'N/A'
+  },
+  {
+    title: 'Engineer Name',
+    dataIndex: 'engineer_name',
+    key: 'engineer_name',
+    width: 180
+  }
+];
 
   const columns = [
     {
@@ -785,16 +880,75 @@ const ReconciliationAssets = () => {
               </>
             )
           },
+          // {
+          //   key: 'discrepancies',
+          //   label: (
+          //     <span>
+          //       <ExclamationCircleOutlined />
+          //       Discrepancies
+          //     </span>
+          //   ),
+          //   children: <DiscrepancyList reconciliationId={reconciliationId} />
+          // }
+
           {
-            key: 'discrepancies',
+          key: 'discrepancies',
+          label: (
+            <span>
+              <ExclamationCircleOutlined />
+              Discrepancies
+            </span>
+          ),
+          children: <DiscrepancyList reconciliationId={reconciliationId} />
+        },
+        
+        // Department History - Admin and SuperAdmin only
+        ...(canViewDepartmentHistory ? [
+          {
+            key: 'department-history',
             label: (
               <span>
-                <ExclamationCircleOutlined />
-                Discrepancies
+                <HistoryOutlined />
+                Department History
               </span>
             ),
-            children: <DiscrepancyList reconciliationId={reconciliationId} />
+            children: (
+              <Card>
+                <div className="flex justify-between items-center mb-4">
+                  <Title level={5} className="mb-0">
+                    Engineer Department Change History
+                  </Title>
+        
+                  <Button
+                    icon={<ReloadOutlined />}
+                    onClick={loadDepartmentHistory}
+                    loading={departmentHistoryLoading}
+                  >
+                    Refresh
+                  </Button>
+                </div>
+        
+                <Table
+                  columns={departmentHistoryColumns}
+                  dataSource={departmentHistory}
+                  rowKey={(record, index) =>
+                    `${record.employee_id}-${record.changed_at}-${index}`
+                  }
+                  loading={departmentHistoryLoading}
+                  pagination={{
+                    pageSize: 10,
+                    showSizeChanger: true,
+                    pageSizeOptions: ['10', '20', '50']
+                  }}
+                  locale={{
+                    emptyText: 'No engineer department changes found'
+                  }}
+                  scroll={{ x: 1000 }}
+                />
+              </Card>
+            )
           }
+        ] : [])
         ]}
       />
 
