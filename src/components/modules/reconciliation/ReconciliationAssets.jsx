@@ -417,8 +417,91 @@ const loadDepartmentHistory = async () => {
     return configs[status] || configs.pending;
   };
 
+  const formatDepartmentHistoryDateTime = (value) => {
+  if (!value) return 'N/A';
+
+  const date = new Date(value);
+
+  if (Number.isNaN(date.getTime())) return 'N/A';
+
+  const formattedDate = date.toLocaleDateString('en-GB', {
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric'
+  });
+
+  const formattedTime = date.toLocaleTimeString('en-IN', {
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  });
+
+  return `${formattedDate}, ${formattedTime}`;
+};
+
+  // Department history table columns
+// const departmentHistoryColumns = [
+//   {
+//     title: 'User Name',
+//     dataIndex: 'user_name',
+//     key: 'user_name',
+//     width: 180
+//   },
+//   {
+//     title: 'Employee ID',
+//     dataIndex: 'employee_id',
+//     key: 'employee_id',
+//     width: 130
+//   },
+//   {
+//     title: 'Previous Department',
+//     dataIndex: 'previous_department',
+//     key: 'previous_department',
+//     width: 180,
+//     render: value => (
+//       <Tag color="orange">{value || 'N/A'}</Tag>
+//     )
+//   },
+//   {
+//     title: 'Updated Department',
+//     dataIndex: 'updated_department',
+//     key: 'updated_department',
+//     width: 180,
+//     render: value => (
+//       <Tag color="green">{value || 'N/A'}</Tag>
+//     )
+//   },
+//   {
+//   title: 'Serial Number',
+//   dataIndex: 'serial_number',
+//   key: 'serial_number',
+//   width: 160
+// },
+//   {
+//     title: 'Date & Time',
+//     dataIndex: 'changed_at',
+//     key: 'changed_at',
+//     width: 180,
+//     render: value =>
+//       value ? formatLocalDateTime(value) : 'N/A'
+//   },
+//   {
+//     title: 'Engineer Name',
+//     dataIndex: 'engineer_name',
+//     key: 'engineer_name',
+//     width: 180
+//   }
+// ];
   // Department history table columns
 const departmentHistoryColumns = [
+  {
+    title: 'Sr. No.',
+    key: 'serial_number',
+    width: 80,
+    align: 'center',
+    render: (_, __, index) => index + 1
+  },
   {
     title: 'User Name',
     dataIndex: 'user_name',
@@ -450,18 +533,17 @@ const departmentHistoryColumns = [
     )
   },
   {
-  title: 'Serial Number',
-  dataIndex: 'serial_number',
-  key: 'serial_number',
-  width: 160
-},
+    title: 'Serial Number',
+    dataIndex: 'serial_number',
+    key: 'asset_serial_number',
+    width: 160
+  },
   {
     title: 'Date & Time',
     dataIndex: 'changed_at',
     key: 'changed_at',
-    width: 180,
-    render: value =>
-      value ? formatLocalDateTime(value) : 'N/A'
+    width: 210,
+    render: value => formatDepartmentHistoryDateTime(value)
   },
   {
     title: 'Engineer Name',
