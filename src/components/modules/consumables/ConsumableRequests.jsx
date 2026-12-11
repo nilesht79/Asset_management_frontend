@@ -1148,6 +1148,26 @@ const ConsumableRequests = () => {
                 parentAssets.forEach(asset => {
                   const hasComponents = componentMap[asset.id] && componentMap[asset.id].length > 0
 
+                  // // Add parent/standalone asset
+                  // options.push(
+                  //   <Option key={asset.id} value={asset.id}>
+                  //     <Space>
+                  //       {hasComponents ? (
+                  //         <DesktopOutlined style={{ color: '#1890ff' }} />
+                  //       ) : (
+                  //         <LaptopOutlined style={{ color: '#595959' }} />
+                  //       )}
+                  //       <span>{asset.asset_tag} - {asset.product_name || asset.asset_product_name}</span>
+                  //       {asset.serial_number && <Text type="secondary" style={{ fontSize: 11 }}>({asset.serial_number})</Text>}
+                  //       {hasComponents && (
+                  //         <Tag color="blue" style={{ fontSize: 10, marginLeft: 4 }}>
+                  //           {componentMap[asset.id].length} comp
+                  //         </Tag>
+                  //       )}
+                  //     </Space>
+                  //   </Option>
+                  // )
+
                   // Add parent/standalone asset
                   options.push(
                     <Option key={asset.id} value={asset.id}>
@@ -1159,6 +1179,18 @@ const ConsumableRequests = () => {
                         )}
                         <span>{asset.asset_tag} - {asset.product_name || asset.asset_product_name}</span>
                         {asset.serial_number && <Text type="secondary" style={{ fontSize: 11 }}>({asset.serial_number})</Text>}
+                        {asset.status && (
+                            <Tag
+                              color={
+                                String(asset.status).toLowerCase() === 'standby'
+                                  ? 'orange'
+                                  : 'blue'
+                              }
+                              style={{ fontSize: 10 }}
+                            >
+                              {String(asset.status).replace(/_/g, ' ').toUpperCase()}
+                            </Tag>
+                          )}
                         {hasComponents && (
                           <Tag color="blue" style={{ fontSize: 10, marginLeft: 4 }}>
                             {componentMap[asset.id].length} comp
