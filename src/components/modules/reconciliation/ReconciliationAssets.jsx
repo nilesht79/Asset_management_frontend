@@ -151,6 +151,7 @@ const ReconciliationAssets = () => {
   // Department history
   const [departmentHistory, setDepartmentHistory] = useState([]);
   const [departmentHistoryLoading, setDepartmentHistoryLoading] = useState(false);
+  const [departmentHistorySearch, setDepartmentHistorySearch] = useState('');
   // Department history pagination
   const [departmentHistoryPagination, setDepartmentHistoryPagination] =
     useState({
@@ -445,6 +446,29 @@ const loadDepartmentHistory = async () => {
 
   return `${formattedDate}, ${formattedTime}`;
 };
+
+
+  const filteredDepartmentHistory = departmentHistory.filter((record) => {
+  const search = departmentHistorySearch.trim().toLowerCase();
+
+  if (!search) return true;
+
+  const searchableText = [
+    record.user_name,
+    record.employee_id,
+    record.previous_department,
+    record.updated_department,
+    record.serial_number,
+    record.engineer_name,
+    record.changed_at,
+    formatDepartmentHistoryDateTime(record.changed_at)
+  ]
+    .filter(value => value !== null && value !== undefined)
+    .join(' ')
+    .toLowerCase();
+
+  return searchableText.includes(search);
+});
 
   // Department history table columns
 // const departmentHistoryColumns = [
@@ -1070,7 +1094,7 @@ const departmentHistoryColumns = [
             ),
             children: (
               <Card>
-                <div className="flex justify-between items-center mb-4">
+                {/* <div className="flex justify-between items-center mb-4">
                   <Title level={5} className="mb-0">
                     Engineer Department Change History
                   </Title>
@@ -1082,7 +1106,37 @@ const departmentHistoryColumns = [
                   >
                     Refresh
                   </Button>
-                </div>
+                </div> */}
+
+                <div className="flex justify-between items-center mb-4 flex-wrap gap-3">
+                    <Title level={5} className="mb-0">
+                      Engineer Department Change History
+                    </Title>
+                  
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <Button
+                        icon={<ReloadOutlined />}
+                        onClick={loadDepartmentHistory}
+                        loading={departmentHistoryLoading}
+                      >
+                        Refresh
+                      </Button>
+                  
+                      <Search
+                        placeholder="Search name, employee ID, department, serial no., engineer or date..."
+                        allowClear
+                        value={departmentHistorySearch}
+                        onChange={(e) => {
+                          setDepartmentHistorySearch(e.target.value);
+                          setDepartmentHistoryPagination(prev => ({
+                            ...prev,
+                            current: 1
+                          }));
+                        }}
+                        style={{ width: 380 }}
+                      />
+                    </div>
+                  </div>
         
                 {/* <Table
                   columns={departmentHistoryColumns}
@@ -1101,7 +1155,7 @@ const departmentHistoryColumns = [
                   }}
                   scroll={{ x: 1000 }}
                 /> */}
-                <Table
+                {/* <Table
   columns={departmentHistoryColumns}
   dataSource={departmentHistory}
   rowKey={(record, index) =>
@@ -1112,6 +1166,40 @@ const departmentHistoryColumns = [
     current: departmentHistoryPagination.current,
     pageSize: departmentHistoryPagination.pageSize,
     total: departmentHistory.length,
+    showSizeChanger: true,
+    pageSizeOptions: ['10', '20', '50', '100'],
+    showTotal: (total) => `Total ${total} records`,
+    onChange: (page, pageSize) => {
+      setDepartmentHistoryPagination({
+        current: page,
+        pageSize: pageSize
+      });
+    },
+    onShowSizeChange: (current, size) => {
+      setDepartmentHistoryPagination({
+        current: 1,
+        pageSize: size
+      });
+    }
+  }}
+  locale={{
+    emptyText: 'No engineer department changes found'
+  }}
+  scroll={{ x: 1200 }}
+/> */}
+
+
+                 <Table
+  columns={departmentHistoryColumns}
+  dataSource={filteredDepartmentHistory}
+  rowKey={(record, index) =>
+    `${record.employee_id}-${record.changed_at}-${index}`
+  }
+  loading={departmentHistoryLoading}
+  pagination={{
+    current: departmentHistoryPagination.current,
+    pageSize: departmentHistoryPagination.pageSize,
+    total: filteredDepartmentHistory.length,
     showSizeChanger: true,
     pageSizeOptions: ['10', '20', '50', '100'],
     showTotal: (total) => `Total ${total} records`,
