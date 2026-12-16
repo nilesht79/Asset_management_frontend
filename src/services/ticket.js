@@ -19,6 +19,21 @@ const ticketService = {
     }
   },
 
+  
+/**
+ * Get statistics for logged-in engineer
+ */
+getMyTicketStats: async () => {
+  try {
+    const response = await apiClient.get('/tickets/my-ticket-stats');
+    return response;
+  } catch (error) {
+    console.error('Error fetching engineer ticket stats:', error);
+    throw error;
+  }
+},
+
+
   /**
    * Get single ticket by ID
    */
