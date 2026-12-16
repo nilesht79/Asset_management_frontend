@@ -125,23 +125,43 @@ const EngineerTicketDashboard = () => {
     }
   };
 
-  const fetchStats = async () => {
-    try {
-      // Fetch all tickets for accurate stats (without current filters)
-      const response = await ticketService.getMyTickets({ page: 1, limit: 1000 });
-      const data = response.data.data || response.data;
-      const allTickets = data.tickets || [];
+  // const fetchStats = async () => {
+  //   try {
+  //     // Fetch all tickets for accurate stats (without current filters)
+  //     const response = await ticketService.getMyTickets({ page: 1, limit: 1000 });
+  //     const data = response.data.data || response.data;
+  //     const allTickets = data.tickets || [];
 
-      setStats({
-        total: data.pagination?.total || allTickets.length,
-        in_progress: allTickets.filter(t => t.status === 'in_progress').length,
-        pending_closure: allTickets.filter(t => t.status === 'pending_closure').length,
-        closed: allTickets.filter(t => t.status === 'closed').length
-      });
-    } catch (error) {
-      console.error('Failed to fetch stats:', error);
-    }
-  };
+  //     setStats({
+  //       total: data.pagination?.total || allTickets.length,
+  //       in_progress: allTickets.filter(t => t.status === 'in_progress').length,
+  //       pending_closure: allTickets.filter(t => t.status === 'pending_closure').length,
+  //       closed: allTickets.filter(t => t.status === 'closed').length
+  //     });
+  //   } catch (error) {
+  //     console.error('Failed to fetch stats:', error);
+  //   }
+  // };
+
+  
+const fetchStats = async () => {
+  try {
+    const response = await ticketService.getMyTicketStats();
+
+    const data = response.data.data || response.data;
+
+    setStats({
+      total: Number(data.total) || 0,
+      in_progress: Number(data.in_progress) || 0,
+      pending_closure: Number(data.pending_closure) || 0,
+      closed: Number(data.closed) || 0
+    });
+
+  } catch (error) {
+    console.error('Failed to fetch engineer stats:', error);
+  }
+};
+
 
   const handleRefresh = () => {
     fetchTickets();
