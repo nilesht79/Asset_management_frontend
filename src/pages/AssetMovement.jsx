@@ -50,12 +50,18 @@ const AssetMovement = () => {
   const [movements, setMovements] = useState([]);
   const [statistics, setStatistics] = useState(null);
   const [pagination, setPagination] = useState({ current: 1, pageSize: 20, total: 0 });
+  // const [filters, setFilters] = useState({
+  //   assetTag: '',
+  //   movementType: undefined,
+  //   status: undefined,
+  //   dateRange: null
+  // });
   const [filters, setFilters] = useState({
-    assetTag: '',
-    movementType: undefined,
-    status: undefined,
-    dateRange: null
-  });
+  search: '',
+  movementType: undefined,
+  status: undefined,
+  dateRange: null
+});
   const [selectedAsset, setSelectedAsset] = useState(null);
   const [timelineVisible, setTimelineVisible] = useState(false);
   const [assetHistory, setAssetHistory] = useState([]);
@@ -97,9 +103,13 @@ const AssetMovement = () => {
       };
 
       // Add filters if they exist
-      if (filters.assetTag && filters.assetTag.trim()) {
-        params.assetTag = filters.assetTag.trim();
-      }
+      // if (filters.assetTag && filters.assetTag.trim()) {
+      //   params.assetTag = filters.assetTag.trim();
+      // }
+
+      if (filters.search && filters.search.trim()) {
+          params.search = filters.search.trim();
+        }
 
       if (filters.movementType) {
         params.movementType = filters.movementType;
@@ -166,7 +176,8 @@ const AssetMovement = () => {
   // Count active filters
   const activeFilterCount = useMemo(() => {
     let count = 0;
-    if (filters.assetTag && filters.assetTag.trim()) count++;
+    // if (filters.assetTag && filters.assetTag.trim()) count++;
+    if (filters.search && filters.search.trim()) count++;
     if (filters.movementType) count++;
     if (filters.status) count++;
     if (filters.dateRange) count++;
@@ -174,14 +185,23 @@ const AssetMovement = () => {
   }, [filters]);
 
   // Reset all filters
+  // const handleResetFilters = () => {
+  //   setFilters({
+  //     assetTag: '',
+  //     movementType: undefined,
+  //     status: undefined,
+  //     dateRange: null
+  //   });
+  // };
+
   const handleResetFilters = () => {
-    setFilters({
-      assetTag: '',
-      movementType: undefined,
-      status: undefined,
-      dateRange: null
-    });
-  };
+      setFilters({
+        search: '',
+        movementType: undefined,
+        status: undefined,
+        dateRange: null
+      });
+    };
 
   const handleViewHistory = (record) => {
     setSelectedAsset(record);
@@ -194,9 +214,13 @@ const AssetMovement = () => {
       // Build query params (same as filters)
       const params = {};
 
-      if (filters.assetTag && filters.assetTag.trim()) {
-        params.assetTag = filters.assetTag.trim();
-      }
+      // if (filters.assetTag && filters.assetTag.trim()) {
+      //   params.assetTag = filters.assetTag.trim();
+      // }
+
+      if (filters.search && filters.search.trim()) {
+          params.search = filters.search.trim();
+        }
 
       if (filters.movementType) {
         params.movementType = filters.movementType;
@@ -517,12 +541,27 @@ const AssetMovement = () => {
               </Space>
             </div>
           </Col>
-          <Col xs={12} sm={12} md={6}>
+          {/* <Col xs={12} sm={12} md={6}>
             <Input
               placeholder={screens.xs ? 'Sr.No' : 'Search by serial number'}
               prefix={<SearchOutlined />}
               value={filters.assetTag}
               onChange={(e) => setFilters({ ...filters, assetTag: e.target.value })}
+              allowClear
+            />
+          </Col> */}
+
+          <Col xs={24} sm={12} md={6}>
+            <Input
+              placeholder="Search by serial number or employee name"
+              prefix={<SearchOutlined />}
+              value={filters.search}
+              onChange={(e) =>
+                setFilters({
+                  ...filters,
+                  search: e.target.value
+                })
+              }
               allowClear
             />
           </Col>
