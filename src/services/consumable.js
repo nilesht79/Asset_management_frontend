@@ -104,6 +104,41 @@ const consumableService = {
     return api.get(`/consumables/requests/my-requests${queryString ? `?${queryString}` : ''}`)
   },
 
+  
+exportRequests: async (params = {}) => {
+  const queryString = apiUtils.buildQueryString(params);
+
+  const response = await api.get(
+    `/consumables/requests/export${queryString ? `?${queryString}` : ''}`,
+    {
+      responseType: 'blob'
+    }
+  );
+
+  const blob = new Blob([response.data], {
+    type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+  });
+
+  const url = window.URL.createObjectURL(blob);
+
+  const link = document.createElement('a');
+
+  link.href = url;
+
+  link.download = `Consumable_Requests_${new Date().toISOString().slice(0, 10)}.xlsx`;
+
+  document.body.appendChild(link);
+
+  link.click();
+
+  document.body.removeChild(link);
+
+  window.URL.revokeObjectURL(url);
+
+  return response;
+},
+
+
   getRequest: (id) => {
     return api.get(`/consumables/requests/${id}`)
   },
