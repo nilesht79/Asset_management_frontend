@@ -528,14 +528,25 @@ const handleExportRequests = async () => {
         </Space>
       )
     }] : []),
-    // Hide Asset column on mobile
-    ...(!isMobile ? [{
-      title: 'Asset',
-      dataIndex: 'asset_tag',
-      key: 'asset_tag',
-      width: 180,
-      render: (text) => text || '-'
-    }] : []),
+    
+    // Hide Asset and Make & Model columns on mobile
+    ...(!isMobile ? [
+      {
+        title: 'Asset',
+        dataIndex: 'asset_tag',
+        key: 'asset_tag',
+        width: 180,
+        render: (text) => text || '-'
+      },
+      {
+        title: 'Make & Model',
+        dataIndex: 'asset_make_model',
+        key: 'asset_make_model',
+        width: 220,
+        ellipsis: true,
+        render: (text) => text || '-'
+      }
+    ] : []),
     {
       title: isMobile ? 'Qty' : 'Quantity',
       dataIndex: 'quantity_requested',
