@@ -29,6 +29,7 @@ import {
 import { FilePdfOutlined } from '@ant-design/icons';
 import {
   PlusOutlined,
+  FileExcelOutlined,
   CheckOutlined,
   CloseOutlined,
   GiftOutlined,
@@ -75,6 +76,7 @@ const ConsumableRequests = () => {
   const [activeTab, setActiveTab] = useState(isCoordinator ? 'all' : 'my')
   const [requests, setRequests] = useState([])
   const [loading, setLoading] = useState(false)
+  const [exportLoading, setExportLoading] = useState(false)
   const [pagination, setPagination] = useState({ current: 1, pageSize: 10, total: 0 })
   const [filters, setFilters] = useState({ search: '', status: '', priority: '' })
 
@@ -170,6 +172,23 @@ const ConsumableRequests = () => {
       console.error('Failed to load stats:', error)
     }
   }
+
+  
+const handleExportRequests = async () => {
+  try {
+    setExportLoading(true);
+
+    await consumableService.exportRequests(filters);
+
+    message.success('Consumable requests exported successfully');
+  } catch (error) {
+    console.error('Export failed:', error);
+    message.error('Failed to export consumable requests');
+  } finally {
+    setExportLoading(false);
+  }
+};
+
 
   const handleStatCardClick = (status) => {
   // Switch to All Requests
@@ -809,14 +828,37 @@ const ConsumableRequests = () => {
             </Title>
             {!isMobile && <Text type="secondary">Request and manage consumables for your assets</Text>}
           </div>
-          <Button
+          {/* <Button
             type="primary"
             icon={<PlusOutlined />}
             onClick={handleCreateRequest}
             block={isMobile}
           >
             New Request
-          </Button>
+          </Button> */}
+
+          
+<Space wrap>
+  <Button
+    type="primary"
+    icon={<FileExcelOutlined />}
+    onClick={handleExportRequests}
+    loading={exportLoading}
+    block={isMobile}
+  >
+    Export Excel
+  </Button>
+
+  <Button
+    type="primary"
+    icon={<PlusOutlined />}
+    onClick={handleCreateRequest}
+    block={isMobile}
+  >
+    New Request
+  </Button>
+</Space>
+
         </div>
 
         <Tabs activeKey={activeTab} onChange={setActiveTab} items={tabItems} />
