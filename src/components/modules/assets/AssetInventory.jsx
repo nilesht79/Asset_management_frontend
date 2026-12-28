@@ -597,9 +597,9 @@ if (isEngineer) {
        console.log('UPDATE PAYLOAD:', formattedValues)
 
        // ✅ FIX INVALID VALUES
-    if (formattedValues.asset_type === 'parent') {
-      formattedValues.asset_type = 'standalone'
-    }
+    // if (formattedValues.asset_type === 'parent') {
+    //   formattedValues.asset_type = 'standalone'
+    // }
 
     // ✅ Ensure notes is not null
     // if (formattedValues.notes === null) {
@@ -2904,10 +2904,24 @@ const handleTableChange = (pagination) => {
                 initialValue="standalone"
                 extra="Standalone: Regular assets | Component: Parts installable in assets"
               >
-                <Select placeholder="Select asset type">
+                {/* <Select placeholder="Select asset type">
                   <Option value="standalone">Standalone (Laptops, Printers, etc.)</Option>
                   <Option value="component">Component (RAM, HDD, Monitor, etc.)</Option>
-                </Select>
+                </Select> */}
+
+                <Select placeholder="Select asset type">
+                <Option value="standalone">
+                  Standalone (Laptops, Printers, etc.)
+                </Option>
+              
+                <Option value="parent">
+                  Parent Asset (Has installed components)
+                </Option>
+              
+                <Option value="component">
+                  Component (RAM, HDD, Monitor, etc.)
+                </Option>
+              </Select>
               </Form.Item>
             </Col>
 
