@@ -270,13 +270,22 @@ if (showProgress && !inline && !showDetails) {
         </Text>
       </div>
 
-      <Progress
+      {/* <Progress
         percent={Math.min(100, progressPercent)}
         strokeColor={getProgressColor()}
         size="small"
         showInfo={false}
         style={{ marginTop: 4 }}
-      />
+      /> */}
+      <Progress
+  percent={Math.min(100, progressPercent)}
+  strokeColor={getProgressColor()}
+  trailColor="#e8e8e8"
+  strokeWidth={12}
+  size="small"
+  showInfo={false}
+  style={{ marginTop: 4 }}
+/>
     </Space>
   );
 }
@@ -349,7 +358,7 @@ if (showProgress && !inline && !showDetails) {
     </Text>
   </div>
 
-  <Progress
+  {/* <Progress
     percent={Math.min(
       100,
       Math.max(0, Number(data.percent_used) || 0)
@@ -357,7 +366,19 @@ if (showProgress && !inline && !showDetails) {
     strokeColor={getProgressColor()}
     size="small"
     showInfo={false}
-  />
+  /> */}
+
+  <Progress
+  percent={Math.min(
+    100,
+    Math.max(0, Number(data.percent_used) || 0)
+  )}
+  strokeColor={getProgressColor()}
+  trailColor="#e8e8e8"
+  strokeWidth={12}
+  size="small"
+  showInfo={false}
+/>
 </div>
 
           {/* Time Info */}
