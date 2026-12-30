@@ -1,10 +1,15 @@
-import { defineConfig } from 'vite'
-import react from '@vitejs/plugin-react'
-import path from 'path'
 
-// https://vitejs.dev/config/
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+import path from 'path';
+import { fileURLToPath } from 'url';
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
 export default defineConfig({
   plugins: [react()],
+
   resolve: {
     alias: {
       '@': path.resolve(__dirname, './src'),
@@ -19,35 +24,22 @@ export default defineConfig({
       '@assets': path.resolve(__dirname, './src/assets')
     }
   },
-  // server: {
-  //   port: 3000,
-  //   host: true,
-  //   proxy: {
-  //     '/api': {
-  //       target: 'http://localhost:3001',
-  //       changeOrigin: true,
-  //       secure: false,
-  //       timeout: 600000, // 10 minutes for long-running requests like bulk upload
-  //       proxyTimeout: 600000
-  //     }
-  //   }
-  // },
+
   server: {
-  port: 3000,
-  host: true,
-  allowedHosts: [
-    "itsm.cidcoindia.com"
-  ],
-  proxy: {
-    '/api': {
-      target: 'http://localhost:3001',
-      changeOrigin: true,
-      secure: false,
-      timeout: 600000,
-      proxyTimeout: 600000
+    port: 3000,
+    host: true,
+    allowedHosts: ['itsm.cidcoindia.com'],
+    proxy: {
+      '/api': {
+        target: 'http://127.0.0.1:3001',
+        changeOrigin: true,
+        secure: false,
+        timeout: 600000,
+        proxyTimeout: 600000
+      }
     }
-  }
-},
+  },
+
   build: {
     outDir: 'dist',
     sourcemap: process.env.NODE_ENV === 'development',
@@ -64,11 +56,12 @@ export default defineConfig({
     },
     chunkSizeWarningLimit: 1000
   },
+
   optimizeDeps: {
     include: [
-      'react', 
-      'react-dom', 
-      'antd', 
+      'react',
+      'react-dom',
+      'antd',
       '@ant-design/icons',
       'react-router-dom',
       '@reduxjs/toolkit',
@@ -77,4 +70,4 @@ export default defineConfig({
       'dayjs'
     ]
   }
-})
+});
