@@ -462,7 +462,7 @@ if (showProgress && !inline && !showDetails) {
             />
           )}
         </Space> */}
-        <Space style={{ cursor: 'pointer' }}>
+        {/* <Space style={{ cursor: 'pointer' }}>
           {renderCompactBadge()}
           {showProgress && (
   <Progress
@@ -476,7 +476,27 @@ if (showProgress && !inline && !showDetails) {
     format={() => ''}
   />
 )}
-        </Space>
+        </Space> */}
+
+        <Space style={{ cursor: 'pointer' }} align="center">
+  {renderCompactBadge()}
+
+  {showProgress && (
+    <Progress
+      type="circle"
+      percent={Math.min(
+        100,
+        Math.max(0, Number(data.percent_used) || 0)
+      )}
+      strokeColor={getProgressColor()}
+      width={28}
+      strokeWidth={12}
+      format={() => `${Math.round(
+        Math.max(0, Number(data.percent_used) || 0)
+      )}%`}
+    />
+  )}
+</Space>
       </Popover>
     );
   }
