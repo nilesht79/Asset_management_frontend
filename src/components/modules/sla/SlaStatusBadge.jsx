@@ -214,25 +214,72 @@ const SlaStatusBadge = ({
   }
 
   // With progress bar
-  if (showProgress && !showDetails) {
-    return (
-      <Space direction="vertical" size={0} style={{ width: '100%' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
-          {renderCompactBadge()}
-          <Text type="secondary" style={{ fontSize: '11px' }}>
-            {formatTime(data.remaining_minutes)} left
-          </Text>
-        </div>
-        <Progress
-          percent={Math.min(100, data.percent_used)}
-          strokeColor={getProgressColor()}
-          size="small"
-          showInfo={false}
-          style={{ marginTop: 4 }}
-        />
-      </Space>
-    );
-  }
+  // if (showProgress && !showDetails) {
+  // if (showProgress) {
+  //   return (
+  //     <Space direction="vertical" size={0} style={{ width: '100%' }}>
+  //       <div style={{ display: 'flex', alignItems: 'center', gap: 8 }}>
+  //         {renderCompactBadge()}
+  //         <Text type="secondary" style={{ fontSize: '11px' }}>
+  //           {formatTime(data.remaining_minutes)} left
+  //         </Text>
+  //       </div>
+  //       <Progress
+  //         percent={Math.min(100, data.percent_used)}
+  //         strokeColor={getProgressColor()}
+  //         size="small"
+  //         showInfo={false}
+  //         style={{ marginTop: 4 }}
+  //       />
+  //     </Space>
+  //   );
+  // }
+
+  // With progress bar - show for active, resolved and closed tickets
+if (showProgress) {
+  const progressPercent = Math.max(
+    0,
+    Number(data.percent_used) || 0
+  );
+
+  const isResolved = !!data.resolved_at;
+
+  return (
+    <Space
+      direction="vertical"
+      size={0}
+      style={{ width: '100%' }}
+    >
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          gap: 8
+        }}
+      >
+        {renderCompactBadge()}
+
+        <Text
+          type="secondary"
+          style={{ fontSize: '11px', whiteSpace: 'nowrap' }}
+        >
+          {isResolved
+            ? `Final Progress: ${progressPercent}%`
+            : `${formatTime(data.remaining_minutes)} remaining`}
+        </Text>
+      </div>
+
+      <Progress
+        percent={Math.min(100, progressPercent)}
+        strokeColor={getProgressColor()}
+        size="small"
+        showInfo={false}
+        style={{ marginTop: 4 }}
+      />
+    </Space>
+  );
+}
 
   // Inline detailed view (no popover)
   if (inline) {
@@ -269,7 +316,7 @@ const SlaStatusBadge = ({
           )}
 
           {/* Progress */}
-          <div>
+          {/* <div>
             <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: 4 }}>
               <Text type="secondary" style={{ fontSize: '12px' }}>
                 {isResolved ? 'Final Progress:' : 'Progress:'}
@@ -282,7 +329,36 @@ const SlaStatusBadge = ({
               size="small"
               showInfo={false}
             />
-          </div>
+          </div> */}
+
+          {/* SLA Progress */}
+<div>
+  <div
+    style={{
+      display: 'flex',
+      justifyContent: 'space-between',
+      marginBottom: 4
+    }}
+  >
+    <Text type="secondary" style={{ fontSize: '12px' }}>
+      {isResolved ? 'Final SLA Progress:' : 'SLA Progress:'}
+    </Text>
+
+    <Text style={{ fontSize: '12px' }}>
+      {Math.max(0, Number(data.percent_used) || 0)}%
+    </Text>
+  </div>
+
+  <Progress
+    percent={Math.min(
+      100,
+      Math.max(0, Number(data.percent_used) || 0)
+    )}
+    strokeColor={getProgressColor()}
+    size="small"
+    showInfo={false}
+  />
+</div>
 
           {/* Time Info */}
           <div style={{ display: 'flex', justifyContent: 'space-between' }}>
@@ -353,7 +429,7 @@ const SlaStatusBadge = ({
         trigger="hover"
         placement="bottom"
       >
-        <Space style={{ cursor: 'pointer' }}>
+        {/* <Space style={{ cursor: 'pointer' }}>
           {renderCompactBadge()}
           {showProgress && (
             <Progress
@@ -364,6 +440,21 @@ const SlaStatusBadge = ({
               format={() => ''}
             />
           )}
+        </Space> */}
+        <Space style={{ cursor: 'pointer' }}>
+          {renderCompactBadge()}
+          {showProgress && (
+  <Progress
+    type="circle"
+    percent={Math.min(
+      100,
+      Math.max(0, Number(data.percent_used) || 0)
+    )}
+    strokeColor={getProgressColor()}
+    width={24}
+    format={() => ''}
+  />
+)}
         </Space>
       </Popover>
     );
