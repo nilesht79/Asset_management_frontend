@@ -236,7 +236,7 @@ const SlaStatusBadge = ({
   // }
 
   // With progress bar - show for active, resolved and closed tickets
-if (showProgress) {
+if (showProgress && !inline && !showDetails) {
   const progressPercent = Math.max(
     0,
     Number(data.percent_used) || 0
@@ -265,8 +265,8 @@ if (showProgress) {
           style={{ fontSize: '11px', whiteSpace: 'nowrap' }}
         >
           {isResolved
-            ? `Final Progress: ${progressPercent}%`
-            : `${formatTime(data.remaining_minutes)} remaining`}
+  ? `Final SLA: ${progressPercent}%`
+  : `${formatTime(data.remaining_minutes)} remaining`}
         </Text>
       </div>
 
