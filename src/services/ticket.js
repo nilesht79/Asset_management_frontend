@@ -400,42 +400,80 @@ getMyTicketStats: async () => {
    * Helper: Format date for display
    * Database stores UTC, so we parse as UTC and display in local time
    */
+  // formatDate: (dateString) => {
+  //   if (!dateString) return 'N/A';
+
+  //   // Ensure the date is parsed as UTC by appending 'Z' if no timezone indicator exists
+  //   let utcDateString = dateString;
+  //   if (typeof dateString === 'string' && !dateString.endsWith('Z') && !dateString.includes('+')) {
+  //     utcDateString = dateString + 'Z';
+  //   }
+
+  //   return new Date(utcDateString).toLocaleDateString('en-US', {
+  //     year: 'numeric',
+  //     month: 'short',
+  //     day: 'numeric',
+  //     hour: '2-digit',
+  //     minute: '2-digit'
+  //   });
+  // },
+
   formatDate: (dateString) => {
-    if (!dateString) return 'N/A';
-
-    // Ensure the date is parsed as UTC by appending 'Z' if no timezone indicator exists
-    let utcDateString = dateString;
-    if (typeof dateString === 'string' && !dateString.endsWith('Z') && !dateString.includes('+')) {
-      utcDateString = dateString + 'Z';
-    }
-
-    return new Date(utcDateString).toLocaleDateString('en-US', {
-      year: 'numeric',
-      month: 'short',
-      day: 'numeric',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  },
+  return ticketService.formatRelativeTime(dateString);
+},
 
   /**
    * Helper: Format date/time in local timezone
    * Database stores UTC, so we parse as UTC and display in local time
    */
-  formatRelativeTime: (dateString) => {
-    if (!dateString) return 'N/A';
+  // formatRelativeTime: (dateString) => {
+  //   if (!dateString) return 'N/A';
 
-    // Ensure the date is parsed as UTC by appending 'Z' if no timezone indicator exists
-    let utcDateString = dateString;
-    if (typeof dateString === 'string' && !dateString.endsWith('Z') && !dateString.includes('+')) {
-      utcDateString = dateString + 'Z';
-    }
+  //   // Ensure the date is parsed as UTC by appending 'Z' if no timezone indicator exists
+  //   let utcDateString = dateString;
+  //   if (typeof dateString === 'string' && !dateString.endsWith('Z') && !dateString.includes('+')) {
+  //     utcDateString = dateString + 'Z';
+  //   }
 
-    const date = new Date(utcDateString);
+  //   const date = new Date(utcDateString);
 
-    // Return formatted local date/time
-    return date.toLocaleString();
-  },
+  //   // Return formatted local date/time
+  //   return date.toLocaleString();
+  // },
+
+
+  /**
+ * Format ticket date and time consistently in UTC.
+ * Display format: DD/MM/YYYY, HH:MM:SS AM/PM
+ */
+formatRelativeTime: (dateString) => {
+  if (!dateString) return 'N/A';
+
+  let normalizedDate = String(dateString).trim();
+
+  // Treat timezone-free SQL Server datetime values as UTC.
+  if (
+    !normalizedDate.endsWith('Z') &&
+    !/[+-]\d{2}:\d{2}$/.test(normalizedDate)
+  ) {
+    normalizedDate = normalizedDate.replace(' ', 'T') + 'Z';
+  }
+
+  const date = new Date(normalizedDate);
+
+  if (Number.isNaN(date.getTime())) return 'N/A';
+
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'UTC',
+    day: '2-digit',
+    month: '2-digit',
+    year: 'numeric',
+    hour: '2-digit',
+    minute: '2-digit',
+    second: '2-digit',
+    hour12: true
+  }).format(date);
+},
 
   // ============================================
   // TICKET ASSET LINKING METHODS
