@@ -30,7 +30,8 @@ import {
   FilePdfOutlined,
   ToolOutlined,
   SwapOutlined,
-  ClearOutlined
+  ClearOutlined,
+  FileExcelOutlined
 } from '@ant-design/icons';
 import serviceReportService from '../services/serviceReport';
 import userService from '../services/user';
@@ -71,6 +72,7 @@ const ServiceReports = () => {
 
   // PDF export loading
   const [exportLoading, setExportLoading] = useState(false);
+  const [excelExportLoading, setExcelExportLoading] = useState(false);
 
   // Hide cost option for PDF export
   const [hideCost, setHideCost] = useState(false);
@@ -219,6 +221,65 @@ const ServiceReports = () => {
       setExportLoading(false);
     }
   };
+
+  // Export all filtered service reports to Excel
+const handleExportExcel = async () => {
+  setExcelExportLoading(true);
+
+  try {
+    const params = {};
+
+    // Date filters
+    if (dateRange && dateRange[0] && dateRange[1]) {
+      params.date_from = dateRange[0].format('YYYY-MM-DD');
+      params.date_to = dateRange[1].format('YYYY-MM-DD');
+    }
+
+    // Other filters
+    if (serviceTypeFilter) {
+      params.service_type = serviceTypeFilter;
+    }
+
+    if (engineerFilter) {
+      params.engineer_id = engineerFilter;
+    }
+
+    if (locationFilter) {
+      params.location_id = locationFilter;
+    }
+
+    if (departmentFilter) {
+      params.department_id = departmentFilter;
+    }
+
+    if (searchText.trim()) {
+      params.search = searchText.trim();
+    }
+
+    message.loading({
+      content: 'Exporting service reports to Excel...',
+      key: 'excelExport'
+    });
+
+    await serviceReportService.exportToExcel(params);
+
+    message.success({
+      content: 'Service reports exported successfully',
+      key: 'excelExport'
+    });
+
+  } catch (error) {
+    console.error('Excel export error:', error);
+
+    message.error({
+      content: 'Failed to export service reports to Excel',
+      key: 'excelExport'
+    });
+
+  } finally {
+    setExcelExportLoading(false);
+  }
+};
 
   // Table columns
   const columns = [
@@ -543,6 +604,19 @@ const ServiceReports = () => {
                     >
                       Export PDF
                     </Button>
+
+                    <Button
+  type="primary"
+  icon={<FileExcelOutlined />}
+  loading={excelExportLoading}
+  onClick={handleExportExcel}
+  style={{
+    backgroundColor: '#217346',
+    borderColor: '#217346'
+  }}
+>
+  Export Excel
+</Button>
                   </Dropdown>
                 </Space>
               </Col>
