@@ -98,6 +98,44 @@ const serviceReportService = {
   },
 
   /**
+ * Export filtered service reports to Excel
+ */
+exportToExcel: async (params = {}) => {
+  try {
+    const response = await apiClient.get(
+      '/service-reports/export/excel',
+      {
+        params,
+        responseType: 'blob'
+      }
+    );
+
+    const blob = new Blob([response.data], {
+      type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+    });
+
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+
+    link.href = url;
+    link.download =
+      `Service_Reports_${new Date().toISOString().split('T')[0]}.xlsx`;
+
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+
+    window.URL.revokeObjectURL(url);
+
+    return true;
+
+  } catch (error) {
+    console.error('Error exporting service reports to Excel:', error);
+    throw error;
+  }
+},
+
+  /**
    * Get spare parts consumption report
    */
   getPartsConsumptionReport: async (params = {}) => {
