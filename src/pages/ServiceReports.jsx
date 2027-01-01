@@ -595,17 +595,18 @@ const handleExportExcel = async () => {
                     Hide Cost in PDF
                   </Checkbox>
                   <Dropdown
-                    menu={{ items: exportMenuItems }}
-                    trigger={['click']}
-                  >
-                    <Button
-                      icon={<DownloadOutlined />}
-                      loading={exportLoading}
-                    >
-                      Export PDF
-                    </Button>
+  menu={{ items: exportMenuItems }}
+  trigger={['click']}
+>
+  <Button
+    icon={<DownloadOutlined />}
+    loading={exportLoading}
+  >
+    Export PDF
+  </Button>
+</Dropdown>
 
-                    <Button
+<Button
   type="primary"
   icon={<FileExcelOutlined />}
   loading={excelExportLoading}
