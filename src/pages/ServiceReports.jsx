@@ -574,52 +574,56 @@ const handleExportExcel = async () => {
                 />
               </Col>
               <Col>
-                <Space>
-                  <Button
-                    icon={<ClearOutlined />}
-                    onClick={handleClearFilters}
-                  >
-                    Clear
-                  </Button>
-                  <Button
-                    type="primary"
-                    icon={<FilterOutlined />}
-                    onClick={handleApplyFilter}
-                  >
-                    Apply Filters
-                  </Button>
-                  <Checkbox
-                    checked={hideCost}
-                    onChange={(e) => setHideCost(e.target.checked)}
-                  >
-                    Hide Cost in PDF
-                  </Checkbox>
-                  <Dropdown
-  menu={{ items: exportMenuItems }}
-  trigger={['click']}
->
+                <Space wrap>
   <Button
-    icon={<DownloadOutlined />}
-    loading={exportLoading}
+    icon={<ClearOutlined />}
+    onClick={handleClearFilters}
   >
-    Export PDF
+    Clear
   </Button>
-</Dropdown>
 
-<Button
-  type="primary"
-  icon={<FileExcelOutlined />}
-  loading={excelExportLoading}
-  onClick={handleExportExcel}
-  style={{
-    backgroundColor: '#217346',
-    borderColor: '#217346'
-  }}
->
-  Export Excel
-</Button>
-                  </Dropdown>
-                </Space>
+  <Button
+    type="primary"
+    icon={<FilterOutlined />}
+    onClick={handleApplyFilter}
+  >
+    Apply Filters
+  </Button>
+
+  <Checkbox
+    checked={hideCost}
+    onChange={(e) => setHideCost(e.target.checked)}
+  >
+    Hide Cost in PDF
+  </Checkbox>
+
+  {/* Export PDF */}
+  <Dropdown
+    menu={{ items: exportMenuItems }}
+    trigger={['click']}
+  >
+    <Button
+      icon={<DownloadOutlined />}
+      loading={exportLoading}
+    >
+      Export PDF
+    </Button>
+  </Dropdown>
+
+  {/* Export Excel */}
+  <Button
+    type="primary"
+    icon={<FileExcelOutlined />}
+    loading={excelExportLoading}
+    onClick={handleExportExcel}
+    style={{
+      backgroundColor: '#217346',
+      borderColor: '#217346'
+    }}
+  >
+    Export Excel
+  </Button>
+</Space>
               </Col>
             </Row>
           </Col>
